@@ -9,7 +9,7 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 
 public class TimerManager {
     public static float TIMER = 1.0f;
-    public static boolean enabled = false; // Включается кнопкой
+    public static boolean enabled = false;
 
     private static final float BOOST_TIMER = 1.7f;
     private static final float NORMAL_TIMER = 1.0f;
@@ -27,7 +27,7 @@ public class TimerManager {
             return;
         }
 
-        // Если мы просто бежим, включаем буст
+        // Если мы движемся (жмем WASD)
         if (mc.player.input.playerInput.forward() || mc.player.input.playerInput.backward() || 
             mc.player.input.playerInput.left() || mc.player.input.playerInput.right()) {
             
@@ -36,8 +36,10 @@ public class TimerManager {
                 completedJumps = 0;
             }
 
-            // Заставляем спринтовать и прыгать
+            // Заставляем спринтовать
             mc.options.sprintKey.setPressed(true);
+            
+            // Логика авто-прыжков (чтобы быстрее бежать)
             if (mc.player.verticalCollision) {
                 mc.options.jumpKey.setPressed(true);
                 if (airborne) {
@@ -48,7 +50,7 @@ public class TimerManager {
                 airborne = true;
             }
 
-            // Если прыгнули слишком много раз, делаем микро-паузу (сброс пакетов)
+            // Сброс каждые 4 прыжка (чтобы не палиться)
             if (completedJumps >= 4 && mc.player.getVelocity().y <= 0.0D) {
                 flushTransactions();
                 completedJumps = 0;
@@ -56,12 +58,12 @@ public class TimerManager {
 
             TIMER = BOOST_TIMER;
         } else {
-            // Если стоим - выключаем таймер, чтобы не палиться
+            // Если отпустили WASD - сбрасываем, чтобы не тратить пакеты
             if (cycleActive) stopCycle(mc);
         }
     }
 
-    private static void stopCycle(MinecraftClient mc) {
+    public static void stopCycle(MinecraftClient mc) {
         flushTransactions();
         cycleActive = false;
         airborne = false;
@@ -91,14 +93,14 @@ public class TimerManager {
         if (sendingSilent) return false;
         if (cycleActive && packet instanceof CommonPongC2SPacket pong) {
             delayedPongs.add(pong);
-            return true; // Задерживаем Pong, чтобы Grim не спалил Timer
+            return true;
         }
         return false;
     }
 
     public static void onReceivePacket(Object packet) {
         if (cycleActive && packet instanceof PlayerPositionLookS2CPacket) {
-            flushTransactions(); // Если телепортнуло - сбрасываем очередь
+            flushTransactions();
         }
     }
 }

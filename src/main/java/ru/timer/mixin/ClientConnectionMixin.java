@@ -1,5 +1,6 @@
 package ru.timer.mixin;
 
+import io.netty.channel.ChannelFutureListener;
 import io.netty.channel.ChannelHandlerContext;
 import net.minecraft.network.ClientConnection;
 import net.minecraft.network.packet.Packet;
@@ -17,8 +18,9 @@ public class ClientConnectionMixin {
         TimerManager.onReceivePacket(packet);
     }
 
+    // ИСПРАВЛЕНО: Добавлен ChannelFutureListener и boolean flush в сигнатуру
     @Inject(method = "sendImmediately", at = @At("HEAD"), cancellable = true)
-    private void onSendPacket(Packet<?> packet, net.minecraft.network.listener.PacketListener listener, CallbackInfo ci) {
+    private void onSendPacket(Packet<?> packet, ChannelFutureListener listener, boolean flush, CallbackInfo ci) {
         if (TimerManager.onSendPacket(packet)) {
             ci.cancel();
         }

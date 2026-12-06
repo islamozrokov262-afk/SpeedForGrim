@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "ru.timer.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "RenderTickCounterMixin",
+    "ClientConnectionMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
